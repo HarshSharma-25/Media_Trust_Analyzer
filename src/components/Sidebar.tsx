@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 
 interface SidebarProps {
-  activeView: 'analyze' | 'train';
-  onViewChange: (view: 'analyze' | 'train') => void;
+  activeView: 'analyze' | 'train' | 'history' | 'analytics' | 'trust' | 'settings';
+  onViewChange: (view: 'analyze' | 'train' | 'history' | 'analytics' | 'trust' | 'settings') => void;
 }
 
 export function Sidebar({ activeView, onViewChange }: SidebarProps) {
@@ -19,10 +19,10 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
     { icon: BarChart3, label: 'Dashboard', view: 'analyze' as const, active: activeView === 'analyze' },
     { icon: FileText, label: 'Analyze Article', view: 'analyze' as const, active: activeView === 'analyze' },
     { icon: Brain, label: 'Train Model', view: 'train' as const, active: activeView === 'train' },
-    { icon: History, label: 'Analysis History', view: null, active: false },
-    { icon: TrendingUp, label: 'Analytics', view: null, active: false },
-    { icon: Shield, label: 'Trust Score', view: null, active: false },
-    { icon: Settings, label: 'Settings', view: null, active: false },
+    { icon: History, label: 'Analysis History', view: 'history' as const, active: activeView === 'history' },
+    { icon: TrendingUp, label: 'Analytics', view: 'analytics' as const, active: activeView === 'analytics' },
+    { icon: Shield, label: 'Trust Score', view: 'trust' as const, active: activeView === 'trust' },
+    { icon: Settings, label: 'Settings', view: 'settings' as const, active: activeView === 'settings' },
   ];
 
   return (
@@ -38,14 +38,11 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
         {menuItems.map((item) => (
           <button
             key={item.label}
-            onClick={() => item.view && onViewChange(item.view)}
-            disabled={!item.view}
+            onClick={() => onViewChange(item.view)}
             className={`w-full flex items-center space-x-3 px-4 py-3 text-left rounded-lg transition-colors ${
               item.active
                 ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-600'
-                : item.view 
-                  ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-pointer'
-                  : 'text-gray-400 cursor-not-allowed'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-pointer'
             }`}
           >
             <item.icon className="h-5 w-5" />
