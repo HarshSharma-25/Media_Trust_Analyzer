@@ -66,7 +66,7 @@ export function Dashboard() {
                   <NewsChatbot />
                 </div>
               </div>
-            ) : (
+            ) : activeView === 'train' ? (
               <TrainingSection />
             ) : activeView === 'history' ? (
               <AnalysisHistory />
