@@ -46,6 +46,43 @@ export function Dashboard() {
     setLoading(false);
   };
 
+  const renderMainContent = () => {
+    switch (activeView) {
+      case 'analyze':
+        return (
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <InputForm onAnalyze={handleAnalyze} loading={loading} />
+              {results && <ResultsSection results={results} />}
+            </div>
+            <div className="space-y-6">
+              <ModelStatus />
+            </div>
+            <div className="space-y-6">
+              <NewsChatbot />
+            </div>
+          </div>
+        );
+      case 'train':
+        return <TrainingSection />;
+      case 'history':
+        return <AnalysisHistory />;
+      case 'analytics':
+        return <Analytics />;
+      case 'trust':
+        return <TrustScore />;
+      case 'settings':
+        return <Settings />;
+      default:
+        return (
+          <div className="text-center py-12">
+            <h2 className="text-xl font-semibold text-gray-900">Feature Coming Soon</h2>
+            <p className="text-gray-600 mt-2">This feature is under development.</p>
+          </div>
+        );
+    }
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar activeView={activeView} onViewChange={setActiveView} />
@@ -53,35 +90,7 @@ export function Dashboard() {
         <Header />
         <main className="flex-1 overflow-auto p-6">
           <div className="max-w-7xl mx-auto space-y-6">
-            {activeView === 'analyze' ? (
-              <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                  <InputForm onAnalyze={handleAnalyze} loading={loading} />
-                  {results && <ResultsSection results={results} />}
-                </div>
-                <div className="space-y-6">
-                  <ModelStatus />
-                </div>
-                <div className="space-y-6">
-                  <NewsChatbot />
-                </div>
-              </div>
-            ) : activeView === 'train' ? (
-              <TrainingSection />
-            ) : activeView === 'history' ? (
-              <AnalysisHistory />
-            ) : activeView === 'analytics' ? (
-              <Analytics />
-            ) : activeView === 'trust' ? (
-              <TrustScore />
-            ) : activeView === 'settings' ? (
-              <Settings />
-            ) : (
-              <div className="text-center py-12">
-                <h2 className="text-xl font-semibold text-gray-900">Feature Coming Soon</h2>
-                <p className="text-gray-600 mt-2">This feature is under development.</p>
-              </div>
-            )}
+            {renderMainContent()}
           </div>
         </main>
       </div>

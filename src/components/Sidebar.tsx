@@ -16,7 +16,6 @@ interface SidebarProps {
 
 export function Sidebar({ activeView, onViewChange }: SidebarProps) {
   const menuItems = [
-    { icon: BarChart3, label: 'Dashboard', view: 'analyze' as const, active: activeView === 'analyze' },
     { icon: FileText, label: 'Analyze Article', view: 'analyze' as const, active: activeView === 'analyze' },
     { icon: Brain, label: 'Train Model', view: 'train' as const, active: activeView === 'train' },
     { icon: History, label: 'Analysis History', view: 'history' as const, active: activeView === 'history' },
