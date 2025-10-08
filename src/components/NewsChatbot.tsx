@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageCircle, Send, Bot, User, Bell, X, Minimize2, Maximize2 } from 'lucide-react';
+import { MessageCircle, Send, Bot, User, Bell, X, Minimize2, Maximize2, ExternalLink, Eye } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -16,6 +16,90 @@ interface NewsNotification {
   timestamp: Date;
   trustScore: number;
   category: 'breaking' | 'trending' | 'alert';
+  fullContent: string;
+  sourceUrl: string;
+  imageUrl?: string;
+}
+
+interface NewsDetailModalProps {
+  news: NewsNotification;
+  onClose: () => void;
+}
+
+function NewsDetailModal({ news, onClose }: NewsDetailModalProps) {
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <span className={`px-3 py-1 rounded-full text-sm font-medium ${getCategoryColor(news.category)}`}>
+              {news.category.toUpperCase()}
+            </span>
+            <span className={`text-lg font-semibold ${getTrustScoreColor(news.trustScore)}`}>
+              Trust Score: {news.trustScore}%
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6">
+          {news.imageUrl && (
+            <img 
+              src={news.imageUrl} 
+              alt={news.title}
+              className="w-full h-64 object-cover rounded-lg mb-6"
+            />
+          )}
+          
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{news.title}</h1>
+          
+          <div className="flex items-center space-x-4 text-sm text-gray-600 mb-6">
+            <span className="font-medium">{news.source}</span>
+            <span>•</span>
+            <span>{news.timestamp.toLocaleDateString()} at {news.timestamp.toLocaleTimeString()}</span>
+          </div>
+
+          <div className="prose max-w-none">
+            <p className="text-lg text-gray-700 leading-relaxed mb-6">{news.summary}</p>
+            <div className="text-gray-700 leading-relaxed whitespace-pre-line">
+              {news.fullContent}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-8 pt-6 border-t border-gray-200 flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-600">Source Reliability:</span>
+              <div className={`px-3 py-1 rounded-full text-sm font-medium ${
+                news.trustScore >= 90 ? 'bg-green-100 text-green-800' :
+                news.trustScore >= 70 ? 'bg-yellow-100 text-yellow-800' :
+                'bg-red-100 text-red-800'
+              }`}>
+                {news.trustScore >= 90 ? 'Very High' : news.trustScore >= 70 ? 'High' : 'Moderate'}
+              </div>
+            </div>
+            
+            <a
+              href={news.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>View Original Source</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function NewsChatbot() {
@@ -32,34 +116,98 @@ export function NewsChatbot() {
   const [inputText, setInputText] = useState('');
   const [notifications, setNotifications] = useState<NewsNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [selectedNews, setSelectedNews] = useState<NewsNotification | null>(null);
 
   // Simulate real-time news notifications
   useEffect(() => {
-    const interval = setInterval(() => {
-      const newsItems = [
-        {
-          title: 'Breaking: Major Climate Summit Reaches Agreement',
-          summary: 'World leaders agree on new carbon reduction targets...',
-          source: 'Reuters',
-          trustScore: 92,
-          category: 'breaking' as const
-        },
-        {
-          title: 'Tech Giant Announces AI Breakthrough',
-          summary: 'New language model shows 40% improvement in accuracy...',
-          source: 'TechCrunch',
-          trustScore: 87,
-          category: 'trending' as const
-        },
-        {
-          title: 'Misinformation Alert: Viral Video Debunked',
-          summary: 'Fact-checkers confirm viral social media video is manipulated...',
-          source: 'FactCheck.org',
-          trustScore: 95,
-          category: 'alert' as const
-        }
-      ];
+    const newsItems = [
+      {
+        title: 'Breaking: Major Climate Summit Reaches Agreement',
+        summary: 'World leaders agree on new carbon reduction targets...',
+        source: 'Reuters',
+        trustScore: 92,
+        category: 'breaking' as const,
+        fullContent: `In a historic move, world leaders at the Global Climate Summit have reached a comprehensive agreement on ambitious carbon reduction targets for the next decade. The agreement, signed by representatives from 195 countries, commits to reducing global carbon emissions by 50% by 2030.
 
+The summit, held in Geneva, saw intense negotiations over the past week as delegates worked to address the growing climate crisis. Key provisions of the agreement include:
+
+• Mandatory carbon reduction targets for all participating nations
+• $500 billion in climate financing for developing countries
+• Transition to renewable energy sources by 2035
+• Protection of critical ecosystems and biodiversity
+
+Environmental groups have praised the agreement as a "turning point" in the fight against climate change, while some critics argue the targets may not be ambitious enough to prevent catastrophic warming.
+
+The agreement will now need to be ratified by individual governments, with implementation beginning in January 2025.`,
+        sourceUrl: 'https://reuters.com/climate-summit-agreement',
+        imageUrl: 'https://images.pexels.com/photos/9324336/pexels-photo-9324336.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        title: 'Tech Giant Announces AI Breakthrough',
+        summary: 'New language model shows 40% improvement in accuracy...',
+        source: 'TechCrunch',
+        trustScore: 87,
+        category: 'trending' as const,
+        fullContent: `A major technology company has unveiled its latest artificial intelligence breakthrough, introducing a new language model that demonstrates a 40% improvement in accuracy over previous versions.
+
+The new model, developed over three years by a team of 200 researchers, incorporates advanced neural network architectures and has been trained on a dataset 10 times larger than its predecessor.
+
+Key improvements include:
+
+• Enhanced natural language understanding
+• Better context retention in long conversations
+• Improved factual accuracy and reduced hallucinations
+• Support for 50+ languages with native-level fluency
+• Real-time learning capabilities
+
+The company plans to integrate this technology into its consumer products starting next quarter, with potential applications in virtual assistants, content creation, and educational tools.
+
+Industry experts believe this advancement could accelerate the adoption of AI across various sectors, though some raise concerns about the implications for employment and data privacy.
+
+Beta testing will begin with select enterprise customers next month, with a full public release expected by the end of the year.`,
+        sourceUrl: 'https://techcrunch.com/ai-breakthrough-announcement',
+        imageUrl: 'https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        title: 'Misinformation Alert: Viral Video Debunked',
+        summary: 'Fact-checkers confirm viral social media video is manipulated...',
+        source: 'FactCheck.org',
+        trustScore: 95,
+        category: 'alert' as const,
+        fullContent: `Fact-checking organizations have confirmed that a viral video circulating on social media platforms has been digitally manipulated and contains false information.
+
+The video, which has been viewed over 2 million times in the past 48 hours, purports to show a government official making controversial statements during a private meeting. However, detailed analysis by multiple fact-checking organizations reveals clear signs of digital manipulation.
+
+Evidence of manipulation includes:
+
+• Inconsistent lighting and shadows on the subject's face
+• Audio synchronization issues detected through spectral analysis
+• Metadata showing the video was processed through deepfake software
+• Original source footage found showing different content
+
+The debunking was conducted by a coalition of fact-checkers including Snopes, PolitiFact, and the Associated Press Fact Check team. They used advanced forensic tools to analyze the video frame by frame.
+
+Social media platforms have begun removing the manipulated content and adding warning labels to remaining copies. The original creator of the deepfake video has not been identified, but platforms are working with law enforcement to trace its origin.
+
+This incident highlights the growing sophistication of misinformation campaigns and the importance of verifying content before sharing, especially during sensitive political periods.
+
+Users are advised to check multiple reliable sources before believing or sharing viral content, and to look for verification from established fact-checking organizations.`,
+        sourceUrl: 'https://factcheck.org/viral-video-debunked',
+        imageUrl: 'https://images.pexels.com/photos/5428836/pexels-photo-5428836.jpeg?auto=compress&cs=tinysrgb&w=800'
+      }
+    ];
+
+    // Add initial notifications
+    const initialNotifications = newsItems.map((item, index) => ({
+      id: `initial-${index}`,
+      ...item,
+      timestamp: new Date(Date.now() - (index * 3600000)) // Stagger by hours
+    }));
+
+    setNotifications(initialNotifications);
+    setUnreadCount(initialNotifications.length);
+
+    const interval = setInterval(() => {
       const randomNews = newsItems[Math.floor(Math.random() * newsItems.length)];
       const newNotification: NewsNotification = {
         id: Date.now().toString(),
@@ -69,7 +217,7 @@ export function NewsChatbot() {
 
       setNotifications(prev => [newNotification, ...prev.slice(0, 4)]);
       setUnreadCount(prev => prev + 1);
-    }, 30000); // New notification every 30 seconds
+    }, 45000); // New notification every 45 seconds
 
     return () => clearInterval(interval);
   }, []);
@@ -108,28 +256,26 @@ export function NewsChatbot() {
     }, 1000);
   };
 
-  const handleNotificationClick = () => {
+  const handleNotificationClick = (news: NewsNotification) => {
+    setSelectedNews(news);
+    setUnreadCount(prev => Math.max(0, prev - 1));
+  };
+
+  const handleNotificationBellClick = () => {
     setUnreadCount(0);
     setIsOpen(true);
   };
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'breaking': return 'bg-red-100 text-red-800';
-      case 'trending': return 'bg-blue-100 text-blue-800';
-      case 'alert': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getTrustScoreColor = (score: number) => {
-    if (score >= 90) return 'text-green-600';
-    if (score >= 70) return 'text-yellow-600';
-    return 'text-red-600';
-  };
-
   return (
     <div className="relative">
+      {/* News Detail Modal */}
+      {selectedNews && (
+        <NewsDetailModal 
+          news={selectedNews} 
+          onClose={() => setSelectedNews(null)} 
+        />
+      )}
+
       {/* Notification Bell */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
         <div className="flex items-center justify-between mb-4">
@@ -138,7 +284,7 @@ export function NewsChatbot() {
             <h3 className="font-semibold text-gray-900">News Alerts</h3>
           </div>
           <button
-            onClick={handleNotificationClick}
+            onClick={handleNotificationBellClick}
             className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <Bell className="h-5 w-5" />
@@ -156,19 +302,28 @@ export function NewsChatbot() {
             <p className="text-gray-500 text-sm text-center py-4">No recent news alerts</p>
           ) : (
             notifications.map((notification) => (
-              <div key={notification.id} className="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors cursor-pointer">
+              <div 
+                key={notification.id} 
+                className="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors cursor-pointer group"
+                onClick={() => handleNotificationClick(notification)}
+              >
                 <div className="flex items-start justify-between mb-2">
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(notification.category)}`}>
                     {notification.category.toUpperCase()}
                   </span>
-                  <span className={`text-sm font-semibold ${getTrustScoreColor(notification.trustScore)}`}>
-                    {notification.trustScore}%
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    <span className={`text-sm font-semibold ${getTrustScoreColor(notification.trustScore)}`}>
+                      {notification.trustScore}%
+                    </span>
+                    <Eye className="h-4 w-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                  </div>
                 </div>
-                <h4 className="font-medium text-gray-900 text-sm mb-1">{notification.title}</h4>
+                <h4 className="font-medium text-gray-900 text-sm mb-1 group-hover:text-blue-600 transition-colors">
+                  {notification.title}
+                </h4>
                 <p className="text-gray-600 text-xs mb-2">{notification.summary}</p>
                 <div className="flex justify-between items-center text-xs text-gray-500">
-                  <span>{notification.source}</span>
+                  <span className="font-medium">{notification.source}</span>
                   <span>{notification.timestamp.toLocaleTimeString()}</span>
                 </div>
               </div>
@@ -188,7 +343,7 @@ export function NewsChatbot() {
 
       {/* Chatbot Window */}
       {isOpen && (
-        <div className={`fixed bottom-4 right-4 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 ${
+        <div className={`fixed bottom-4 right-4 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-40 ${
           isMinimized ? 'h-14' : 'h-96'
         } transition-all duration-300`}>
           {/* Header */}
@@ -268,3 +423,18 @@ export function NewsChatbot() {
     </div>
   );
 }
+
+const getCategoryColor = (category: string) => {
+  switch (category) {
+    case 'breaking': return 'bg-red-100 text-red-800';
+    case 'trending': return 'bg-blue-100 text-blue-800';
+    case 'alert': return 'bg-yellow-100 text-yellow-800';
+    default: return 'bg-gray-100 text-gray-800';
+  }
+};
+
+const getTrustScoreColor = (score: number) => {
+  if (score >= 90) return 'text-green-600';
+  if (score >= 70) return 'text-yellow-600';
+  return 'text-red-600';
+};
