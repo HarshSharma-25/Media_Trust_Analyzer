@@ -124,15 +124,9 @@ export function NewsChatbot() {
 
   const languages = [
     { code: 'en', name: 'English', flag: '🇺🇸' },
-    { code: 'es', name: 'Español', flag: '🇪🇸' },
-    { code: 'fr', name: 'Français', flag: '🇫🇷' },
-    { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-    { code: 'it', name: 'Italiano', flag: '🇮🇹' },
-    { code: 'pt', name: 'Português', flag: '🇵🇹' },
-    { code: 'ru', name: 'Русский', flag: '🇷🇺' },
-    { code: 'zh', name: '中文', flag: '🇨🇳' },
-    { code: 'ja', name: '日本語', flag: '🇯🇵' },
-    { code: 'ar', name: 'العربية', flag: '🇸🇦' }
+    { code: 'hi', name: 'हिंदी', flag: '🇮🇳' },
+    { code: 'mr', name: 'मराठी', flag: '🇮🇳' },
+    { code: 'gu', name: 'ગુજરાતી', flag: '🇮🇳' }
   ];
 
   // Scroll to bottom when new messages arrive
@@ -244,11 +238,13 @@ Users are advised to check multiple reliable sources before believing or sharing
     return () => clearInterval(interval);
   }, []);
 
-  const generateIntelligentResponse = (userInput: string, language: string): string => {
+  const generateResponse = (userInput: string, language: string): string => {
     const input = userInput.toLowerCase();
     
     // News update requests
-    if (input.includes('news') || input.includes('update') || input.includes('latest')) {
+    if (input.includes('news') || input.includes('update') || input.includes('latest') || 
+        input.includes('समाचार') || input.includes('बातमी') || input.includes('સમાચાર')) {
+      
       const responses = {
         en: `📰 **Latest News Updates:**
 
@@ -257,33 +253,38 @@ Users are advised to check multiple reliable sources before believing or sharing
 ⚠️ **Alert:** Viral misinformation video debunked by fact-checkers (Trust: 95%)
 
 Would you like detailed analysis of any specific story?`,
-        es: `📰 **Últimas Noticias:**
+        
+        hi: `📰 **नवीनतम समाचार अपडेट:**
 
-🔴 **Urgente:** Cumbre climática alcanza acuerdo histórico (Confianza: 92%)
-🔵 **Tendencia:** Avance en IA muestra 40% mejora en precisión (Confianza: 87%)
-⚠️ **Alerta:** Video viral de desinformación desmentido (Confianza: 95%)
+🔴 **ब्रेकिंग:** जलवायु शिखर सम्मेलन ऐतिहासिक समझौते पर पहुंचा (विश्वसनीयता: 92%)
+🔵 **ट्रेंडिंग:** AI में 40% सुधार की सफलता (विश्वसनीयता: 87%)
+⚠️ **अलर्ट:** वायरल गलत जानकारी वीडियो का भंडाफोड़ (विश्वसनीयता: 95%)
 
-¿Te gustaría un análisis detallado de alguna historia específica?`,
-        fr: `📰 **Dernières Actualités:**
+क्या आप किसी विशिष्ट कहानी का विस्तृत विश्लेषण चाहते हैं?`,
+        
+        mr: `📰 **नवीनतम बातम्या:**
 
-🔴 **Breaking:** Le sommet climatique atteint un accord historique (Confiance: 92%)
-🔵 **Tendance:** Percée IA montre 40% d'amélioration (Confiance: 87%)
-⚠️ **Alerte:** Vidéo virale de désinformation démystifiée (Confiance: 95%)
+🔴 **ब्रेकिंग:** हवामान शिखर परिषदेत ऐतिहासिक करार (विश्वसनीयता: 92%)
+🔵 **ट्रेंडिंग:** AI मध्ये 40% सुधारणा (विश्वसनीयता: 87%)
+⚠️ **सावधानता:** व्हायरल चुकीची माहिती व्हिडिओचा पर्दाफाश (विश्वसनीयता: 95%)
 
-Souhaitez-vous une analyse détaillée d'une histoire spécifique?`,
-        de: `📰 **Neueste Nachrichten:**
+तुम्हाला कोणत्याही विशिष्ट बातमीचे तपशीलवार विश्लेषण हवे आहे का?`,
+        
+        gu: `📰 **તાજા સમાચાર અપડેટ:**
 
-🔴 **Eilmeldung:** Klimagipfel erreicht historisches Abkommen (Vertrauen: 92%)
-🔵 **Trending:** KI-Durchbruch zeigt 40% Verbesserung (Vertrauen: 87%)
-⚠️ **Warnung:** Virales Desinformationsvideo entlarvt (Vertrauen: 95%)
+🔴 **બ્રેકિંગ:** આબોહવા શિખર સંમેલનમાં ઐતિહાસિક કરાર (વિશ્વસનીયતા: 92%)
+🔵 **ટ્રેન્ડિંગ:** AI માં 40% સુધારો (વિશ્વસનીયતા: 87%)
+⚠️ **ચેતવણી:** વાયરલ ખોટી માહિતી વિડિયોનો પર્દાફાશ (વિશ્વસનીયતા: 95%)
 
-Möchten Sie eine detaillierte Analyse einer bestimmten Geschichte?`
+શું તમને કોઈ ચોક્કસ વાર્તાનું વિગતવાર વિશ્લેષણ જોઈએ છે?`
       };
       return responses[language as keyof typeof responses] || responses.en;
     }
 
     // Fact-checking requests
-    if (input.includes('fact') || input.includes('check') || input.includes('verify') || input.includes('true')) {
+    if (input.includes('fact') || input.includes('check') || input.includes('verify') || input.includes('true') ||
+        input.includes('सत्य') || input.includes('तथ्य') || input.includes('सत्यता') || input.includes('સત્ય')) {
+      
       const responses = {
         en: `🔍 **Fact-Checking Analysis:**
 
@@ -294,61 +295,44 @@ I can help verify information using our database of trusted sources:
 • Provide trust scores (0-100%)
 
 Please share the claim or article you'd like me to verify!`,
-        es: `🔍 **Análisis de Verificación:**
+        
+        hi: `🔍 **तथ्य-जांच विश्लेषण:**
 
-Puedo ayudar a verificar información usando nuestra base de datos:
-• Referencias cruzadas con Reuters, AP News, BBC
-• Verificar con organizaciones de fact-checking
-• Analizar credibilidad y sesgo de fuentes
-• Proporcionar puntuaciones de confianza (0-100%)
+मैं विश्वसनीय स्रोतों के डेटाबेस का उपयोग करके जानकारी सत्यापित करने में मदद कर सकता हूं:
+• Reuters, AP News, BBC के साथ क्रॉस-रेफरेंस
+• तथ्य-जांच संगठनों के साथ जांच
+• स्रोत विश्वसनीयता और पूर्वाग्रह का विश्लेषण
+• विश्वास स्कोर प्रदान करना (0-100%)
 
-¡Comparte la afirmación o artículo que quieres verificar!`,
-        fr: `🔍 **Analyse de Vérification:**
+कृपया वह दावा या लेख साझा करें जिसे आप सत्यापित करना चाहते हैं!`,
+        
+        mr: `🔍 **तथ्य-तपासणी विश्लेषण:**
 
-Je peux aider à vérifier les informations avec notre base de données:
-• Références croisées avec Reuters, AP News, BBC
-• Vérifier avec les organisations de fact-checking
-• Analyser la crédibilité et le biais des sources
-• Fournir des scores de confiance (0-100%)
+मी विश्वसनीय स्रोतांच्या डेटाबेसचा वापर करून माहिती सत्यापित करण्यात मदत करू शकतो:
+• Reuters, AP News, BBC सह क्रॉस-रेफरन्स
+• तथ्य-तपासणी संस्थांसह तपासणी
+• स्रोत विश्वसनीयता आणि पूर्वग्रह विश्लेषण
+• विश्वास स्कोअर प्रदान करणे (0-100%)
 
-Partagez l'affirmation ou l'article que vous souhaitez vérifier!`
-      };
-      return responses[language as keyof typeof responses] || responses.en;
-    }
+कृपया तो दावा किंवा लेख सामायिक करा ज्याची तुम्हाला सत्यता तपासायची आहे!`,
+        
+        gu: `🔍 **તથ્ય-ચકાસણી વિશ્લેષણ:**
 
-    // Trust score requests
-    if (input.includes('trust') || input.includes('score') || input.includes('reliable')) {
-      const responses = {
-        en: `🛡️ **Trust Score System:**
+હું વિશ્વસનીય સ્રોતોના ડેટાબેસનો ઉપયોગ કરીને માહિતી ચકાસવામાં મદદ કરી શકું છું:
+• Reuters, AP News, BBC સાથે ક્રોસ-રેફરન્સ
+• તથ્ય-ચકાસણી સંસ્થાઓ સાથે ચકાસણી
+• સ્રોત વિશ્વસનીયતા અને પૂર્વગ્રહ વિશ્લેષણ
+• વિશ્વાસ સ્કોર પ્રદાન કરવું (0-100%)
 
-Our AI evaluates sources based on:
-• **90-100%:** Highly trustworthy (Reuters, AP, BBC)
-• **70-89%:** Generally reliable with minor bias
-• **50-69%:** Mixed reliability, needs verification
-• **Below 50%:** Questionable, requires fact-checking
-
-Current top sources:
-✅ FactCheck.org (95%)
-✅ Reuters (92%)
-✅ Associated Press (91%)`,
-        es: `🛡️ **Sistema de Puntuación de Confianza:**
-
-Nuestra IA evalúa fuentes basándose en:
-• **90-100%:** Altamente confiable (Reuters, AP, BBC)
-• **70-89%:** Generalmente confiable con sesgo menor
-• **50-69%:** Confiabilidad mixta, necesita verificación
-• **Menos de 50%:** Cuestionable, requiere fact-checking
-
-Fuentes principales actuales:
-✅ FactCheck.org (95%)
-✅ Reuters (92%)
-✅ Associated Press (91%)`
+કૃપા કરીને તે દાવો અથવા લેખ શેર કરો જેની તમે ચકાસણી કરવા માંગો છો!`
       };
       return responses[language as keyof typeof responses] || responses.en;
     }
 
     // Climate/environment questions
-    if (input.includes('climate') || input.includes('environment') || input.includes('carbon')) {
+    if (input.includes('climate') || input.includes('environment') || input.includes('carbon') ||
+        input.includes('जलवायु') || input.includes('पर्यावरण') || input.includes('हवामान') || input.includes('આબોહવા')) {
+      
       const responses = {
         en: `🌍 **Climate News Analysis:**
 
@@ -360,19 +344,44 @@ Recent verified climate developments:
 
 Key sources: Reuters, UN Climate Reports, IPCC
 Would you like more details on any specific aspect?`,
-        es: `🌍 **Análisis de Noticias Climáticas:**
+        
+        hi: `🌍 **जलवायु समाचार विश्लेषण:**
 
-Desarrollos climáticos recientes verificados:
-• **Acuerdo Histórico:** 195 países se comprometen a reducir 50% emisiones para 2030
-• **Financiación:** $500B asignados para países en desarrollo
-• **Cronograma:** Transición renovable para 2035
-• **Puntuación de Confianza:** 92% (verificado por múltiples fuentes)`
+हाल के सत्यापित जलवायु विकास:
+• **ऐतिहासिक समझौता:** 195 देश 2030 तक 50% उत्सर्जन कटौती के लिए प्रतिबद्ध
+• **फंडिंग:** विकासशील देशों के लिए $500B आवंटित
+• **समयसीमा:** 2035 तक नवीकरणीय ऊर्जा संक्रमण
+• **विश्वास स्कोर:** 92% (कई स्रोतों द्वारा सत्यापित)
+
+मुख्य स्रोत: Reuters, UN Climate Reports, IPCC`,
+        
+        mr: `🌍 **हवामान बातम्या विश्लेषण:**
+
+अलीकडील सत्यापित हवामान विकास:
+• **ऐतिहासिक करार:** 195 देश 2030 पर्यंत 50% उत्सर्जन कपात करण्यास वचनबद्ध
+• **निधी:** विकसनशील देशांसाठी $500B वाटप
+• **वेळापत्रक:** 2035 पर्यंत नवीकरणीय ऊर्जा संक्रमण
+• **विश्वास स्कोअर:** 92% (अनेक स्रोतांनी सत्यापित)
+
+मुख्य स्रोत: Reuters, UN Climate Reports, IPCC`,
+        
+        gu: `🌍 **આબોહવા સમાચાર વિશ્લેષણ:**
+
+તાજેતરના ચકાસાયેલા આબોહવા વિકાસ:
+• **ઐતિહાસિક કરાર:** 195 દેશો 2030 સુધીમાં 50% ઉત્સર્જન ઘટાડવા માટે પ્રતિબદ્ધ
+• **ફંડિંગ:** વિકાસશીલ દેશો માટે $500B ફાળવણી
+• **સમયપત્રક:** 2035 સુધીમાં નવીકરણીય ઊર્જા સંક્રમણ
+• **વિશ્વાસ સ્કોર:** 92% (અનેક સ્રોતો દ્વારા ચકાસાયેલ)
+
+મુખ્ય સ્રોતો: Reuters, UN Climate Reports, IPCC`
       };
       return responses[language as keyof typeof responses] || responses.en;
     }
 
     // Technology/AI questions
-    if (input.includes('tech') || input.includes('ai') || input.includes('artificial intelligence')) {
+    if (input.includes('tech') || input.includes('ai') || input.includes('artificial intelligence') ||
+        input.includes('तकनीक') || input.includes('एआई') || input.includes('तंत्रज्ञान') || input.includes('ટેકનોલોજી')) {
+      
       const responses = {
         en: `🤖 **Technology News Analysis:**
 
@@ -384,26 +393,52 @@ Latest AI developments:
 
 Impact areas: Virtual assistants, content creation, education
 Any specific tech topic you'd like to explore?`,
-        es: `🤖 **Análisis de Noticias Tecnológicas:**
+        
+        hi: `🤖 **प्रौद्योगिकी समाचार विश्लेषण:**
 
-Últimos desarrollos en IA:
-• **Avance:** Nuevo modelo de lenguaje con 40% mejora en precisión
-• **Características:** 50+ idiomas, aprendizaje en tiempo real
-• **Cronograma:** Pruebas beta próximo mes, lanzamiento público fin de año
-• **Puntuación de Confianza:** 87% (TechCrunch, fuentes verificadas)`
+नवीनतम AI विकास:
+• **सफलता:** 40% सटीकता सुधार के साथ नया भाषा मॉडल
+• **विशेषताएं:** 50+ भाषाएं, रियल-टाइम लर्निंग
+• **समयसीमा:** अगले महीने बीटा टेस्टिंग, साल के अंत में सार्वजनिक रिलीज
+• **विश्वास स्कोर:** 87% (TechCrunch, सत्यापित स्रोत)
+
+प्रभाव क्षेत्र: वर्चुअल असिस्टेंट, कंटेंट क्रिएशन, शिक्षा`,
+        
+        mr: `🤖 **तंत्रज्ञान बातम्या विश्लेषण:**
+
+नवीनतम AI विकास:
+• **यश:** 40% अचूकता सुधारणासह नवीन भाषा मॉडेल
+• **वैशिष्ट्ये:** 50+ भाषा, रिअल-टाइम शिकणे
+• **वेळापत्रक:** पुढील महिन्यात बीटा चाचणी, वर्षाच्या शेवटी सार्वजनिक प्रकाशन
+• **विश्वास स्कोअर:** 87% (TechCrunch, सत्यापित स्रोत)
+
+प्रभाव क्षेत्रे: व्हर्च्युअल असिस्टंट, कंटेंट निर्मिती, शिक्षण`,
+        
+        gu: `🤖 **ટેકનોલોજી સમાચાર વિશ્લેષણ:**
+
+તાજેતરના AI વિકાસ:
+• **સફળતા:** 40% ચોકસાઈ સુધારા સાથે નવું ભાષા મોડેલ
+• **લક્ષણો:** 50+ ભાષાઓ, રીઅલ-ટાઇમ લર્નિંગ
+• **સમયપત્રક:** આવતા મહિને બીટા ટેસ્ટિંગ, વર્ષના અંતે પબ્લિક રિલીઝ
+• **વિશ્વાસ સ્કોર:** 87% (TechCrunch, ચકાસાયેલ સ્રોતો)
+
+અસર ક્ષેત્રો: વર્ચ્યુઅલ આસિસ્ટન્ટ, કન્ટેન્ટ ક્રિએશન, શિક્ષણ`
       };
       return responses[language as keyof typeof responses] || responses.en;
     }
 
     // General help or greeting
-    if (input.includes('help') || input.includes('hello') || input.includes('hi') || input.includes('what can you do')) {
+    if (input.includes('help') || input.includes('hello') || input.includes('hi') || input.includes('what can you do') ||
+        input.includes('मदद') || input.includes('नमस्ते') || input.includes('हैलो') || input.includes('मदत') || 
+        input.includes('नमस्कार') || input.includes('મદદ') || input.includes('હેલો')) {
+      
       const responses = {
         en: `👋 **Welcome! I'm your AI News Assistant**
 
 I can help you with:
 🔍 **Latest News:** Breaking stories and updates
 📊 **Fact-Checking:** Verify claims and sources
-🌍 **Multi-Language:** News in 10+ languages
+🌍 **Multi-Language:** News in 4 languages
 🛡️ **Trust Scores:** Source reliability analysis
 📈 **Trend Analysis:** What's trending and why
 
@@ -411,19 +446,57 @@ Try asking:
 • "What's the latest news?"
 • "Can you fact-check this claim?"
 • "Show me climate news"
-• "Switch to Spanish"
+• "Switch to Hindi"
 
 What would you like to know?`,
-        es: `👋 **¡Bienvenido! Soy tu Asistente de Noticias IA**
+        
+        hi: `👋 **स्वागत है! मैं आपका AI समाचार सहायक हूं**
 
-Puedo ayudarte con:
-🔍 **Últimas Noticias:** Historias de última hora y actualizaciones
-📊 **Verificación:** Verificar afirmaciones y fuentes
-🌍 **Multi-idioma:** Noticias en más de 10 idiomas
-🛡️ **Puntuaciones de Confianza:** Análisis de confiabilidad de fuentes
-📈 **Análisis de Tendencias:** Qué está en tendencia y por qué
+मैं आपकी मदद कर सकता हूं:
+🔍 **नवीनतम समाचार:** ब्रेकिंग स्टोरीज और अपडेट
+📊 **तथ्य-जांच:** दावों और स्रोतों की सत्यता जांचना
+🌍 **बहुभाषी:** 4 भाषाओं में समाचार
+🛡️ **विश्वास स्कोर:** स्रोत विश्वसनीयता विश्लेषण
+📈 **ट्रेंड विश्लेषण:** क्या ट्रेंड में है और क्यों
 
-¿Qué te gustaría saber?`
+पूछने की कोशिश करें:
+• "नवीनतम समाचार क्या हैं?"
+• "क्या आप इस दावे की तथ्य-जांच कर सकते हैं?"
+• "मुझे जलवायु समाचार दिखाएं"
+
+आप क्या जानना चाहते हैं?`,
+        
+        mr: `👋 **स्वागत आहे! मी तुमचा AI बातमी सहाय्यक आहे**
+
+मी तुमची मदत करू शकतो:
+🔍 **नवीनतम बातम्या:** ब्रेकिंग स्टोरीज आणि अपडेट्स
+📊 **तथ्य-तपासणी:** दावे आणि स्रोतांची सत्यता तपासणे
+🌍 **बहुभाषिक:** 4 भाषांमध्ये बातम्या
+🛡️ **विश्वास स्कोअर:** स्रोत विश्वसनीयता विश्लेषण
+📈 **ट्रेंड विश्लेषण:** काय ट्रेंडिंग आहे आणि का
+
+विचारण्याचा प्रयत्न करा:
+• "नवीनतम बातम्या काय आहेत?"
+• "तुम्ही या दाव्याची तथ्य-तपासणी करू शकता का?"
+• "मला हवामान बातम्या दाखवा"
+
+तुम्हाला काय जाणून घ्यायचे आहे?`,
+        
+        gu: `👋 **સ્વાગત છે! હું તમારો AI સમાચાર સહાયક છું**
+
+હું તમારી મદદ કરી શકું છું:
+🔍 **તાજા સમાચાર:** બ્રેકિંગ સ્ટોરીઝ અને અપડેટ્સ
+📊 **તથ્ય-ચકાસણી:** દાવાઓ અને સ્રોતોની ચકાસણી
+🌍 **બહુભાષી:** 4 ભાષાઓમાં સમાચાર
+🛡️ **વિશ્વાસ સ્કોર:** સ્રોત વિશ્વસનીયતા વિશ્લેષણ
+📈 **ટ્રેન્ડ વિશ્લેષણ:** શું ટ્રેન્ડિંગ છે અને શા માટે
+
+પૂછવાનો પ્રયાસ કરો:
+• "તાજા સમાચાર શું છે?"
+• "શું તમે આ દાવાની તથ્ય-ચકાસણી કરી શકો છો?"
+• "મને આબોહવા સમાચાર બતાવો"
+
+તમે શું જાણવા માંગો છો?`
       };
       return responses[language as keyof typeof responses] || responses.en;
     }
@@ -442,29 +515,36 @@ Could you be more specific about what aspect you'd like to know? For example:
 • Recent news about this topic
 • Fact-checking a specific claim
 • Source verification`,
-      es: `Entiendo que preguntas sobre "${userInput}". ¡Déjame ayudarte con eso!
+      
+      hi: `मैं समझ गया कि आप "${userInput}" के बारे में पूछ रहे हैं। मैं इसमें आपकी मदद करता हूं!
 
-🔍 Puedo proporcionar:
-• Información verificada de fuentes confiables
-• Últimas noticias sobre este tema
-• Análisis de confiabilidad de fuentes
-• Soporte multi-idioma
+🔍 मैं प्रदान कर सकता हूं:
+• विश्वसनीय स्रोतों से तथ्य-जांची गई जानकारी
+• इस विषय पर नवीनतम समाचार अपडेट
+• स्रोत विश्वसनीयता विश्लेषण
+• बहुभाषी समर्थन
 
-¿Podrías ser más específico sobre qué aspecto te gustaría saber?`,
-      fr: `Je comprends que vous demandez à propos de "${userInput}". Laissez-moi vous aider!
+क्या आप अधिक विशिष्ट हो सकते हैं कि आप किस पहलू के बारे में जानना चाहते हैं?`,
+      
+      mr: `मला समजले की तुम्ही "${userInput}" बद्दल विचारत आहात. मी यात तुमची मदत करतो!
 
-🔍 Je peux fournir:
-• Informations vérifiées de sources fiables
-• Dernières nouvelles sur ce sujet
-• Analyse de fiabilité des sources
-• Support multilingue`,
-      de: `Ich verstehe, dass Sie nach "${userInput}" fragen. Lassen Sie mich Ihnen helfen!
+🔍 मी प्रदान करू शकतो:
+• विश्वसनीय स्रोतांकडून तथ्य-तपासलेली माहिती
+• या विषयावर नवीनतम बातम्या अपडेट्स
+• स्रोत विश्वसनीयता विश्लेषण
+• बहुभाषिक समर्थन
 
-🔍 Ich kann bereitstellen:
-• Faktengeprüfte Informationen aus vertrauenswürdigen Quellen
-• Neueste Nachrichten zu diesem Thema
-• Quellenvertrauensanalyse
-• Mehrsprachige Unterstützung`
+तुम्ही कोणत्या पैलूबद्दल जाणून घेऊ इच्छिता याबद्दल अधिक विशिष्ट असू शकता का?`,
+      
+      gu: `હું સમજી ગયો કે તમે "${userInput}" વિશે પૂછી રહ્યા છો. હું આમાં તમારી મદદ કરું છું!
+
+🔍 હું પ્રદાન કરી શકું છું:
+• વિશ્વસનીય સ્રોતોમાંથી તથ્ય-ચકાસાયેલી માહિતી
+• આ વિષય પર તાજા સમાચાર અપડેટ્સ
+• સ્રોત વિશ્વસનીયતા વિશ્લેષણ
+• બહુભાષી સપોર્ટ
+
+તમે કયા પાસા વિશે જાણવા માંગો છો તે વિશે વધુ ચોક્કસ હોઈ શકો છો?`
     };
     
     return responses[language as keyof typeof responses] || responses.en;
@@ -488,7 +568,7 @@ Could you be more specific about what aspect you'd like to know? For example:
 
     // Generate intelligent response
     setTimeout(() => {
-      const botResponse = generateIntelligentResponse(currentInput, selectedLanguage);
+      const botResponse = generateResponse(currentInput, selectedLanguage);
       
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
