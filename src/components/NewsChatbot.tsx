@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { MessageCircle, Send, Bot, User, Bell, X, Minimize2, Maximize2, ExternalLink, Eye } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { MessageCircle, Send, Bot, User, Bell, X, Minimize2, Maximize2, ExternalLink, Eye, Globe } from 'lucide-react';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'bot';
   timestamp: Date;
+  language?: string;
 }
 
 interface NewsNotification {
@@ -108,7 +109,7 @@ export function NewsChatbot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: 'Hello! I\'m your AI news assistant. I can help you analyze recent news, check fact-checking updates, and provide trust scores for trending stories. What would you like to know?',
+      text: 'Hello! I\'m your AI news assistant. I can help you with:\n\n🔍 Latest news updates\n📊 Fact-checking analysis\n🌍 News in multiple languages\n📈 Trust scores for sources\n\nJust ask me anything about current events!',
       sender: 'bot',
       timestamp: new Date()
     }
@@ -117,6 +118,27 @@ export function NewsChatbot() {
   const [notifications, setNotifications] = useState<NewsNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [selectedNews, setSelectedNews] = useState<NewsNotification | null>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const languages = [
+    { code: 'en', name: 'English', flag: '🇺🇸' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' },
+    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+    { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+    { code: 'pt', name: 'Português', flag: '🇵🇹' },
+    { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+    { code: 'zh', name: '中文', flag: '🇨🇳' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵' },
+    { code: 'ar', name: 'العربية', flag: '🇸🇦' }
+  ];
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
   // Simulate real-time news notifications
   useEffect(() => {
@@ -222,6 +244,232 @@ Users are advised to check multiple reliable sources before believing or sharing
     return () => clearInterval(interval);
   }, []);
 
+  const generateIntelligentResponse = (userInput: string, language: string): string => {
+    const input = userInput.toLowerCase();
+    
+    // News update requests
+    if (input.includes('news') || input.includes('update') || input.includes('latest')) {
+      const responses = {
+        en: `📰 **Latest News Updates:**
+
+🔴 **Breaking:** Climate Summit reaches historic agreement (Trust: 92%)
+🔵 **Trending:** AI breakthrough shows 40% accuracy improvement (Trust: 87%)
+⚠️ **Alert:** Viral misinformation video debunked by fact-checkers (Trust: 95%)
+
+Would you like detailed analysis of any specific story?`,
+        es: `📰 **Últimas Noticias:**
+
+🔴 **Urgente:** Cumbre climática alcanza acuerdo histórico (Confianza: 92%)
+🔵 **Tendencia:** Avance en IA muestra 40% mejora en precisión (Confianza: 87%)
+⚠️ **Alerta:** Video viral de desinformación desmentido (Confianza: 95%)
+
+¿Te gustaría un análisis detallado de alguna historia específica?`,
+        fr: `📰 **Dernières Actualités:**
+
+🔴 **Breaking:** Le sommet climatique atteint un accord historique (Confiance: 92%)
+🔵 **Tendance:** Percée IA montre 40% d'amélioration (Confiance: 87%)
+⚠️ **Alerte:** Vidéo virale de désinformation démystifiée (Confiance: 95%)
+
+Souhaitez-vous une analyse détaillée d'une histoire spécifique?`,
+        de: `📰 **Neueste Nachrichten:**
+
+🔴 **Eilmeldung:** Klimagipfel erreicht historisches Abkommen (Vertrauen: 92%)
+🔵 **Trending:** KI-Durchbruch zeigt 40% Verbesserung (Vertrauen: 87%)
+⚠️ **Warnung:** Virales Desinformationsvideo entlarvt (Vertrauen: 95%)
+
+Möchten Sie eine detaillierte Analyse einer bestimmten Geschichte?`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // Fact-checking requests
+    if (input.includes('fact') || input.includes('check') || input.includes('verify') || input.includes('true')) {
+      const responses = {
+        en: `🔍 **Fact-Checking Analysis:**
+
+I can help verify information using our database of trusted sources:
+• Cross-reference with Reuters, AP News, BBC
+• Check against fact-checking organizations
+• Analyze source credibility and bias
+• Provide trust scores (0-100%)
+
+Please share the claim or article you'd like me to verify!`,
+        es: `🔍 **Análisis de Verificación:**
+
+Puedo ayudar a verificar información usando nuestra base de datos:
+• Referencias cruzadas con Reuters, AP News, BBC
+• Verificar con organizaciones de fact-checking
+• Analizar credibilidad y sesgo de fuentes
+• Proporcionar puntuaciones de confianza (0-100%)
+
+¡Comparte la afirmación o artículo que quieres verificar!`,
+        fr: `🔍 **Analyse de Vérification:**
+
+Je peux aider à vérifier les informations avec notre base de données:
+• Références croisées avec Reuters, AP News, BBC
+• Vérifier avec les organisations de fact-checking
+• Analyser la crédibilité et le biais des sources
+• Fournir des scores de confiance (0-100%)
+
+Partagez l'affirmation ou l'article que vous souhaitez vérifier!`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // Trust score requests
+    if (input.includes('trust') || input.includes('score') || input.includes('reliable')) {
+      const responses = {
+        en: `🛡️ **Trust Score System:**
+
+Our AI evaluates sources based on:
+• **90-100%:** Highly trustworthy (Reuters, AP, BBC)
+• **70-89%:** Generally reliable with minor bias
+• **50-69%:** Mixed reliability, needs verification
+• **Below 50%:** Questionable, requires fact-checking
+
+Current top sources:
+✅ FactCheck.org (95%)
+✅ Reuters (92%)
+✅ Associated Press (91%)`,
+        es: `🛡️ **Sistema de Puntuación de Confianza:**
+
+Nuestra IA evalúa fuentes basándose en:
+• **90-100%:** Altamente confiable (Reuters, AP, BBC)
+• **70-89%:** Generalmente confiable con sesgo menor
+• **50-69%:** Confiabilidad mixta, necesita verificación
+• **Menos de 50%:** Cuestionable, requiere fact-checking
+
+Fuentes principales actuales:
+✅ FactCheck.org (95%)
+✅ Reuters (92%)
+✅ Associated Press (91%)`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // Climate/environment questions
+    if (input.includes('climate') || input.includes('environment') || input.includes('carbon')) {
+      const responses = {
+        en: `🌍 **Climate News Analysis:**
+
+Recent verified climate developments:
+• **Historic Agreement:** 195 countries commit to 50% emission cuts by 2030
+• **Funding:** $500B allocated for developing nations
+• **Timeline:** Renewable transition by 2035
+• **Trust Score:** 92% (verified by multiple sources)
+
+Key sources: Reuters, UN Climate Reports, IPCC
+Would you like more details on any specific aspect?`,
+        es: `🌍 **Análisis de Noticias Climáticas:**
+
+Desarrollos climáticos recientes verificados:
+• **Acuerdo Histórico:** 195 países se comprometen a reducir 50% emisiones para 2030
+• **Financiación:** $500B asignados para países en desarrollo
+• **Cronograma:** Transición renovable para 2035
+• **Puntuación de Confianza:** 92% (verificado por múltiples fuentes)`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // Technology/AI questions
+    if (input.includes('tech') || input.includes('ai') || input.includes('artificial intelligence')) {
+      const responses = {
+        en: `🤖 **Technology News Analysis:**
+
+Latest AI developments:
+• **Breakthrough:** New language model with 40% accuracy improvement
+• **Features:** 50+ languages, real-time learning
+• **Timeline:** Beta testing next month, public release end of year
+• **Trust Score:** 87% (TechCrunch, verified sources)
+
+Impact areas: Virtual assistants, content creation, education
+Any specific tech topic you'd like to explore?`,
+        es: `🤖 **Análisis de Noticias Tecnológicas:**
+
+Últimos desarrollos en IA:
+• **Avance:** Nuevo modelo de lenguaje con 40% mejora en precisión
+• **Características:** 50+ idiomas, aprendizaje en tiempo real
+• **Cronograma:** Pruebas beta próximo mes, lanzamiento público fin de año
+• **Puntuación de Confianza:** 87% (TechCrunch, fuentes verificadas)`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // General help or greeting
+    if (input.includes('help') || input.includes('hello') || input.includes('hi') || input.includes('what can you do')) {
+      const responses = {
+        en: `👋 **Welcome! I'm your AI News Assistant**
+
+I can help you with:
+🔍 **Latest News:** Breaking stories and updates
+📊 **Fact-Checking:** Verify claims and sources
+🌍 **Multi-Language:** News in 10+ languages
+🛡️ **Trust Scores:** Source reliability analysis
+📈 **Trend Analysis:** What's trending and why
+
+Try asking:
+• "What's the latest news?"
+• "Can you fact-check this claim?"
+• "Show me climate news"
+• "Switch to Spanish"
+
+What would you like to know?`,
+        es: `👋 **¡Bienvenido! Soy tu Asistente de Noticias IA**
+
+Puedo ayudarte con:
+🔍 **Últimas Noticias:** Historias de última hora y actualizaciones
+📊 **Verificación:** Verificar afirmaciones y fuentes
+🌍 **Multi-idioma:** Noticias en más de 10 idiomas
+🛡️ **Puntuaciones de Confianza:** Análisis de confiabilidad de fuentes
+📈 **Análisis de Tendencias:** Qué está en tendencia y por qué
+
+¿Qué te gustaría saber?`
+      };
+      return responses[language as keyof typeof responses] || responses.en;
+    }
+
+    // Default intelligent response
+    const responses = {
+      en: `I understand you're asking about "${userInput}". Let me help you with that!
+
+🔍 I can provide:
+• Fact-checked information from trusted sources
+• Latest news updates on this topic
+• Source reliability analysis
+• Multi-language support
+
+Could you be more specific about what aspect you'd like to know? For example:
+• Recent news about this topic
+• Fact-checking a specific claim
+• Source verification`,
+      es: `Entiendo que preguntas sobre "${userInput}". ¡Déjame ayudarte con eso!
+
+🔍 Puedo proporcionar:
+• Información verificada de fuentes confiables
+• Últimas noticias sobre este tema
+• Análisis de confiabilidad de fuentes
+• Soporte multi-idioma
+
+¿Podrías ser más específico sobre qué aspecto te gustaría saber?`,
+      fr: `Je comprends que vous demandez à propos de "${userInput}". Laissez-moi vous aider!
+
+🔍 Je peux fournir:
+• Informations vérifiées de sources fiables
+• Dernières nouvelles sur ce sujet
+• Analyse de fiabilité des sources
+• Support multilingue`,
+      de: `Ich verstehe, dass Sie nach "${userInput}" fragen. Lassen Sie mich Ihnen helfen!
+
+🔍 Ich kann bereitstellen:
+• Faktengeprüfte Informationen aus vertrauenswürdigen Quellen
+• Neueste Nachrichten zu diesem Thema
+• Quellenvertrauensanalyse
+• Mehrsprachige Unterstützung`
+    };
+    
+    return responses[language as keyof typeof responses] || responses.en;
+  };
+
   const handleSendMessage = () => {
     if (!inputText.trim()) return;
 
@@ -229,31 +477,30 @@ Users are advised to check multiple reliable sources before believing or sharing
       id: Date.now().toString(),
       text: inputText,
       sender: 'user',
-      timestamp: new Date()
+      timestamp: new Date(),
+      language: selectedLanguage
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = inputText;
     setInputText('');
+    setIsTyping(true);
 
-    // Simulate bot response
+    // Generate intelligent response
     setTimeout(() => {
-      const botResponses = [
-        'I\'ve analyzed recent news trends. Here are the top verified stories from trusted sources...',
-        'Based on my fact-checking database, this claim has been verified by multiple sources...',
-        'I found 3 related articles with high trust scores. Would you like me to summarize them?',
-        'This story appears in 12 reputable news sources. The consensus trust score is 89%...',
-        'I\'ve cross-referenced this with our misinformation database. No red flags detected.'
-      ];
-
+      const botResponse = generateIntelligentResponse(currentInput, selectedLanguage);
+      
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: botResponses[Math.floor(Math.random() * botResponses.length)],
+        text: botResponse,
         sender: 'bot',
-        timestamp: new Date()
+        timestamp: new Date(),
+        language: selectedLanguage
       };
 
       setMessages(prev => [...prev, botMessage]);
-    }, 1000);
+      setIsTyping(false);
+    }, 1500);
   };
 
   const handleNotificationClick = (news: NewsNotification) => {
@@ -344,7 +591,7 @@ Users are advised to check multiple reliable sources before believing or sharing
       {/* Chatbot Window */}
       {isOpen && (
         <div className={`fixed bottom-4 right-4 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-40 ${
-          isMinimized ? 'h-14' : 'h-96'
+          isMinimized ? 'h-14' : 'h-[500px]'
         } transition-all duration-300`}>
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
@@ -354,6 +601,17 @@ Users are advised to check multiple reliable sources before believing or sharing
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
             </div>
             <div className="flex items-center space-x-1">
+              <select
+                value={selectedLanguage}
+                onChange={(e) => setSelectedLanguage(e.target.value)}
+                className="text-xs border border-gray-300 rounded px-2 py-1"
+              >
+                {languages.map(lang => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.flag} {lang.name}
+                  </option>
+                ))}
+              </select>
               <button
                 onClick={() => setIsMinimized(!isMinimized)}
                 className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
@@ -372,7 +630,7 @@ Users are advised to check multiple reliable sources before believing or sharing
           {!isMinimized && (
             <>
               {/* Messages */}
-              <div className="flex-1 p-4 space-y-3 overflow-y-auto h-64">
+              <div className="flex-1 p-4 space-y-3 overflow-y-auto h-80">
                 {messages.map((message) => (
                   <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-xs px-3 py-2 rounded-lg ${
@@ -390,10 +648,26 @@ Users are advised to check multiple reliable sources before believing or sharing
                           {message.timestamp.toLocaleTimeString()}
                         </span>
                       </div>
-                      <p className="text-sm">{message.text}</p>
+                      <div className="text-sm whitespace-pre-line">{message.text}</div>
                     </div>
                   </div>
                 ))}
+                
+                {isTyping && (
+                  <div className="flex justify-start">
+                    <div className="bg-gray-100 text-gray-900 px-3 py-2 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <Bot className="h-3 w-3" />
+                        <div className="flex space-x-1">
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
               </div>
 
               {/* Input */}
@@ -409,7 +683,7 @@ Users are advised to check multiple reliable sources before believing or sharing
                   />
                   <button
                     onClick={handleSendMessage}
-                    disabled={!inputText.trim()}
+                    disabled={!inputText.trim() || isTyping}
                     className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <Send className="h-4 w-4" />
