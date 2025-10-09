@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Header } from './Header';
+import { AuthModal } from './auth/AuthModal';
+import { NotificationCenter } from './notifications/NotificationCenter';
 import { Sidebar } from './Sidebar';
 import { InputForm } from './InputForm';
 import { ResultsSection } from './ResultsSection';
@@ -13,11 +15,44 @@ import { NewsChatbot } from './NewsChatbot';
 import { AnalysisResult } from '../types';
 
 export function Dashboard() {
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
   const [results, setResults] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeView, setActiveView] = useState<'analyze' | 'train' | 'history' | 'analytics' | 'trust' | 'settings'>('analyze');
 
+  const handleLogin = async (email: string, password: string) => {
+    // Simulate login API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setUser({ name: 'John Doe', email });
+    setShowAuthModal(false);
+  };
+
+  const handleSignup = async (name: string, email: string, password: string) => {
+    // Simulate signup API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setUser({ name, email });
+    setShowAuthModal(false);
+  };
+
+  const handleGoogleLogin = async () => {
+    // Simulate Google login
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setUser({ name: 'Google User', email: 'user@gmail.com' });
+    setShowAuthModal(false);
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+  };
+
   const handleAnalyze = async (input: string, type: 'text' | 'url') => {
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+    
     setLoading(true);
     
     // Simulate API call
@@ -85,9 +120,28 @@ export function Dashboard() {
 
   return (
     <div className="flex h-screen bg-gray-50">
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onLogin={handleLogin}
+        onSignup={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+      />
+      
+      <NotificationCenter
+        isOpen={showNotifications}
+        onClose={() => setShowNotifications(false)}
+      />
+      
       <Sidebar activeView={activeView} onViewChange={setActiveView} />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
+        <Header 
+          user={user}
+          onAuthClick={() => setShowAuthModal(true)}
+          onNotificationClick={() => setShowNotifications(true)}
+          onLogout={handleLogout}
+          notificationCount={3}
+        />
         <main className="flex-1 overflow-auto p-6">
           <div className="max-w-7xl mx-auto space-y-6">
             {renderMainContent()}
