@@ -37,9 +37,9 @@ export function Dashboard() {
   };
 
   const handleGoogleLogin = async () => {
-    // Simulate Google login
+    // Simulate Google login with account selection
     await new Promise(resolve => setTimeout(resolve, 1000));
-    setUser({ name: 'Google User', email: 'user@gmail.com' });
+    setUser({ name: 'John Doe', email: 'john.doe@gmail.com' });
     setShowAuthModal(false);
   };
 
