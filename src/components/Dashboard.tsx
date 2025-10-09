@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { signOut } from '../lib/supabase';
 import { Header } from './Header';
 import { AuthModal } from './auth/AuthModal';
 import { NotificationCenter } from './notifications/NotificationCenter';
@@ -15,40 +17,19 @@ import { NewsChatbot } from './NewsChatbot';
 import { AnalysisResult } from '../types';
 
 export function Dashboard() {
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const { user, loading, isAuthenticated } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [results, setResults] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeView, setActiveView] = useState<'analyze' | 'train' | 'history' | 'analytics' | 'trust' | 'settings'>('analyze');
 
-  const handleLogin = async (email: string, password: string) => {
-    // Simulate login API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setUser({ name: 'John Doe', email });
-    setShowAuthModal(false);
-  };
-
-  const handleSignup = async (name: string, email: string, password: string) => {
-    // Simulate signup API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setUser({ name, email });
-    setShowAuthModal(false);
-  };
-
-  const handleGoogleLogin = async () => {
-    // Simulate Google login with account selection
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setUser({ name: 'John Doe', email: 'john.doe@gmail.com' });
-    setShowAuthModal(false);
-  };
-
-  const handleLogout = () => {
-    setUser(null);
+  const handleLogout = async () => {
+    await signOut();
   };
 
   const handleAnalyze = async (input: string, type: 'text' | 'url') => {
-    if (!user) {
+    if (!isAuthenticated) {
       setShowAuthModal(true);
       return;
     }
@@ -80,6 +61,14 @@ export function Dashboard() {
     setResults(mockResults);
     setLoading(false);
   };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen bg-gray-50 items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+      </div>
+    );
+  }
 
   const renderMainContent = () => {
     switch (activeView) {
@@ -123,9 +112,6 @@ export function Dashboard() {
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        onLogin={handleLogin}
-        onSignup={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
       />
       
       <NotificationCenter
@@ -136,7 +122,10 @@ export function Dashboard() {
       <Sidebar activeView={activeView} onViewChange={setActiveView} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header 
-          user={user}
+          user={user ? { 
+            name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+            email: user.email || ''
+          } : null}
           onAuthClick={() => setShowAuthModal(true)}
           onNotificationClick={() => setShowNotifications(true)}
           onLogout={handleLogout}
