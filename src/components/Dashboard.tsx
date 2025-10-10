@@ -21,7 +21,7 @@ export function Dashboard() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [results, setResults] = useState<AnalysisResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [activeView, setActiveView] = useState<'analyze' | 'train' | 'history' | 'analytics' | 'trust' | 'settings'>('analyze');
 
   const handleLogout = async () => {
@@ -34,7 +34,7 @@ export function Dashboard() {
       return;
     }
     
-    setLoading(true);
+    setIsAnalyzing(true);
     
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 2000));
@@ -59,7 +59,7 @@ export function Dashboard() {
     };
     
     setResults(mockResults);
-    setLoading(false);
+    setIsAnalyzing(false);
   };
 
   if (loading) {
@@ -76,7 +76,7 @@ export function Dashboard() {
         return (
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <InputForm onAnalyze={handleAnalyze} loading={loading} />
+              <InputForm onAnalyze={handleAnalyze} loading={isAnalyzing} />
               {results && <ResultsSection results={results} />}
             </div>
             <div className="space-y-6">
