@@ -35,11 +35,11 @@ export const signInWithEmail = async (email: string, password: string) => {
     
     return { data: null, error: { message: 'Please enter email and password' } };
   } catch (error) {
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error: supabaseError } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
-  return { data, error }
+  return { data, error: supabaseError }
   }
 }
 
@@ -66,7 +66,7 @@ export const signUpWithEmail = async (email: string, password: string, name: str
     
     return { data: null, error: { message: 'Please fill all fields' } };
   } catch (error) {
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error: supabaseError } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -75,7 +75,7 @@ export const signUpWithEmail = async (email: string, password: string, name: str
       }
     }
   })
-  return { data, error }
+  return { data, error: supabaseError }
   }
 }
 
@@ -99,7 +99,7 @@ export const signInWithGoogle = async () => {
       error: null 
     };
   } catch (error) {
-  const { data, error } = await supabase.auth.signInWithOAuth({
+  const { data, error: supabaseError } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: window.location.origin,
@@ -109,7 +109,7 @@ export const signInWithGoogle = async () => {
       },
     }
   })
-  return { data, error }
+  return { data, error: supabaseError }
   }
 }
 
