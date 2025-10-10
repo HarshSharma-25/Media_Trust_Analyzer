@@ -62,6 +62,8 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         if (error) {
           setErrors({ general: error.message });
         } else {
+          // Force page refresh to update auth state
+          window.location.reload();
           onClose();
         }
       } else {
@@ -69,7 +71,9 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         if (error) {
           setErrors({ general: error.message });
         } else {
-          setErrors({ general: 'Check your email for verification link!' });
+          // Force page refresh to update auth state
+          window.location.reload();
+          onClose();
         }
       }
     } catch (error: any) {
@@ -88,7 +92,9 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       if (error) {
         setErrors({ general: error.message });
       }
-      // Note: Google OAuth will redirect, so we don't close the modal here
+        // Force page refresh to update auth state
+        window.location.reload();
+        onClose();
     } catch (error: any) {
       setErrors({ general: 'Google login failed. Please try again.' });
     } finally {

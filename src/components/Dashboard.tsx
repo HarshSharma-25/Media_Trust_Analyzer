@@ -26,6 +26,8 @@ export function Dashboard() {
 
   const handleLogout = async () => {
     await signOut();
+    // Force page refresh to update auth state
+    window.location.reload();
   };
 
   const handleAnalyze = async (input: string, type: 'text' | 'url') => {
